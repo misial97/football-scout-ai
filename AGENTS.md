@@ -13,6 +13,13 @@ The application analyzes football players and employment/scouting-related data u
 - Separate AI orchestration and prompt management from presentation.
 - Keep data models and validation centralized.
 - Avoid putting application logic directly into Streamlit pages.
+- Respect the actual proyect structure
+- Data folder for csv , in raw and processed
+- Docs folder for documentation in spanish
+- Scripts folder for scripts to process raw data and analysis
+- Src folder is the place where is all the source code of the proyect
+- Tests folder is for all testing classes of scripts and source
+
 
 ## Development guidelines
 - New features must respect existing module responsibilities.

@@ -32,11 +32,14 @@ football-scout-ai/
 │   └── scouting_ai.py                  # Integración con Google Gemini
 ├── scripts/                            # Comandos auxiliares
 │   ├── explorar_datos.py
+│   ├── calcular_metricas.py
 │   ├── ranking_delanteros.py
 │   └── probar_ia.py
 ├── data/raw/                           # CSV originales, sin modificar
 ├── data/processed/                      # CSV generados
-├── docs/                                # Diccionario e informes de calidad
+│   ├── players_clean.csv
+│   └── player_profile_metrics.csv
+├── docs/                                # Diccionario, calidad y metodología
 ├── .env                                # Configuración local; no debe publicarse
 └── .gitignore                          # Archivos excluidos del control de versiones
 ```
@@ -164,6 +167,19 @@ Analiza delanteros con al menos 900 minutos y calcula una puntuación de 0 a 100
 - `Shot_accuracy`: 10 %
 
 El resultado se muestra en la terminal y se guarda en `data/processed/ranking_delanteros.csv`. El archivo se puede regenerar y está excluido de Git.
+
+### Calcular métricas y percentiles por perfil
+
+```bash
+python scripts/calcular_metricas.py
+```
+
+Genera `data/processed/player_profile_metrics.csv` con una fila analítica por
+`record_id` y perfil aplicable. El CSV limpio original no se modifica ni se
+duplica. La metodología, pesos, umbral de 900 minutos y tratamiento de nulos
+están documentados en [`docs/metrics_methodology.md`](docs/metrics_methodology.md).
+La aplicación Streamlit continúa utilizando el CSV limpio; esta salida analítica
+se prepara offline para las fases posteriores sin modificar todavía la interfaz.
 
 ### Probar la API de Gemini
 
