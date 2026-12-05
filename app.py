@@ -46,17 +46,22 @@ minimum_minutes = st.sidebar.slider(
 )
 
 positions = {
-    "Delantero": "FW",
-    "Centrocampista": "MF",
-    "Defensa": "DF",
+    "Delantero": "is_FW",
+    "Centrocampista": "is_MF",
+    "Defensa": "is_DF",
 }
 
-target_position = positions[profile]
+position_column = positions[profile]
 
-# Include mixed positions such as MF,FW
-position_mask = df["Pos"].fillna("").str.split(",").apply(
-    lambda player_positions: target_position in player_positions
-)
+# The cleaned dataset exposes one boolean per profile, so mixed positions are
+# included without duplicating rows. Keep a fallback for older CSV files.
+if position_column in df.columns:
+    position_mask = df[position_column].fillna(False)
+else:
+    target_position = position_column.removeprefix("is_")
+    position_mask = df["Pos"].fillna("").str.split(",").apply(
+        lambda player_positions: target_position in player_positions
+    )
 
 shortlist = df[
     position_mask & (df["Min"] >= minimum_minutes)

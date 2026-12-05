@@ -6,11 +6,13 @@ df = pd.read_csv("players_clean.csv")
 MINIMUM_MINUTES = 900
 
 # 1. Select forwards, including mixed positions
-forwards = df[
-    df["Pos"].fillna("").str.split(",").apply(
+if "is_FW" in df.columns:
+    forward_mask = df["is_FW"].fillna(False)
+else:
+    forward_mask = df["Pos"].fillna("").str.split(",").apply(
         lambda player_positions: "FW" in player_positions
     )
-].copy()
+forwards = df[forward_mask].copy()
 
 # 2. Filter by participation
 forwards = forwards[

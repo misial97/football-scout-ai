@@ -35,6 +35,8 @@ football-scout-ai/
 ├── players_data-2025_2026.csv          # Dataset original principal
 ├── players_data_light-2025_2026.csv    # Variante ligera del dataset
 ├── players_clean.csv                    # Dataset preparado para la aplicación
+├── data_dictionary.md                   # Diccionario e inventario de datos
+├── data_quality_report.md               # Resumen reproducible de calidad
 ├── ranking_delanteros.csv               # Resultado generado por el ranking
 ├── .env                                # Configuración local; no debe publicarse
 └── .gitignore                          # Archivos excluidos del control de versiones
@@ -91,13 +93,20 @@ python limpiar_datos.py
 
 El script:
 
-- selecciona las columnas relevantes;
-- convierte las estadísticas numéricas;
-- elimina filas sin jugador, posición o minutos;
-- calcula `Gls_90`, `Ast_90`, `Sh_90` y `SoT_90`;
+- selecciona las estadísticas disponibles relevantes para ataque, tiro y
+  contribución defensiva;
+- conserva valores nulos sin convertirlos en cero y valida anomalías;
+- crea `record_id` a partir de jugador, equipo y competición;
+- conserva `Pos` y añade `Positions` y banderas de perfil para posiciones mixtas;
+- calcula `Gls_90` y `Ast_90`, y conserva `Sh_90` y `SoT_90` como alias
+  compatibles de las tasas originales `Sh/90` y `SoT/90`;
+- genera `data_dictionary.md` y `data_quality_report.md`;
 - guarda el resultado en `players_clean.csv`.
 
-El dataset original debe contener, como mínimo, estas columnas:
+El script valida el esquema completo de estadísticas seleccionado. La lista exacta,
+los tipos, los nulos y el motivo de cada elección se regeneran en
+[`data_dictionary.md`](data_dictionary.md). El dataset original principal contiene,
+entre otras, estas columnas base:
 
 ```text
 Player, Nation, Pos, Squad, Comp, Age, MP, Min, Gls, Ast, Sh, SoT
@@ -179,7 +188,7 @@ La precisión de tiro de la aplicación y del ranking se calcula como:
 precisión_de_tiro = tiros_a_puerta / tiros * 100
 ```
 
-Si un jugador no tiene tiros registrados, la precisión se deja sin valor. Las tasas por 90 deben interpretarse junto con los minutos disputados: una muestra pequeña puede producir valores poco representativos.
+Si un jugador no tiene tiros registrados, la precisión se deja sin valor. Las tasas por 90 deben interpretarse junto con los minutos disputados: una muestra pequeña puede producir valores poco representativos. Las estadísticas de porteros del CSV original no se incluyen en el dataset preparado porque están completamente vacías.
 
 ## Solución de problemas
 
