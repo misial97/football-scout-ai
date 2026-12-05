@@ -27,22 +27,21 @@ El informe generado por la IA debe considerarse una ayuda para el análisis, no 
 ```text
 football-scout-ai/
 ├── app.py                              # Interfaz web de Streamlit
-├── scouting_ai.py                      # Integración con Google Gemini
-├── limpiar_datos.py                    # Limpieza y transformación de datos
-├── explorar_datos.py                   # Inspección y diagnóstico del dataset original
-├── ranking_delanteros.py               # Generación de ranking de delanteros
-├── probar_ia.py                         # Prueba rápida de conexión con Gemini
-├── players_data-2025_2026.csv          # Dataset original principal
-├── players_data_light-2025_2026.csv    # Variante ligera del dataset
-├── players_clean.csv                    # Dataset preparado para la aplicación
-├── data_dictionary.md                   # Diccionario e inventario de datos
-├── data_quality_report.md               # Resumen reproducible de calidad
-├── ranking_delanteros.csv               # Resultado generado por el ranking
+├── src/football_scout/                 # Lógica reutilizable de la aplicación
+│   ├── data_pipeline.py                # Limpieza, validación y generación de datos
+│   └── scouting_ai.py                  # Integración con Google Gemini
+├── scripts/                            # Comandos auxiliares
+│   ├── explorar_datos.py
+│   ├── ranking_delanteros.py
+│   └── probar_ia.py
+├── data/raw/                           # CSV originales, sin modificar
+├── data/processed/                      # CSV generados
+├── docs/                                # Diccionario e informes de calidad
 ├── .env                                # Configuración local; no debe publicarse
 └── .gitignore                          # Archivos excluidos del control de versiones
 ```
 
-`players_clean.csv` se genera a partir de `players_data-2025_2026.csv` y es el archivo que consume `app.py`. La variante `players_data_light-2025_2026.csv` no se utiliza automáticamente por los scripts actuales.
+`data/processed/players_clean.csv` se genera a partir de `data/raw/players_data-2025_2026.csv` y es el archivo que consume `app.py`. La variante `players_data_light-2025_2026.csv` no se utiliza automáticamente por los scripts actuales.
 
 ## Instalación
 
@@ -81,11 +80,11 @@ GEMINI_API_KEY=tu_clave_de_gemini
 
 No compartas este archivo ni subas la clave a Git. `.env` ya está incluido en `.gitignore`.
 
-El modelo configurado actualmente en `scouting_ai.py` y `probar_ia.py` es `gemini-3.5-flash-lite`.
+El modelo configurado actualmente en `src/football_scout/scouting_ai.py` y `scripts/probar_ia.py` es `gemini-3.5-flash-lite`.
 
 ## Preparar los datos
 
-Si `players_clean.csv` no existe o quieres regenerarlo después de actualizar el dataset original, ejecuta:
+Si `data/processed/players_clean.csv` no existe o quieres regenerarlo después de actualizar el dataset original, ejecuta:
 
 ```bash
 python limpiar_datos.py
@@ -100,12 +99,12 @@ El script:
 - conserva `Pos` y añade `Positions` y banderas de perfil para posiciones mixtas;
 - calcula `Gls_90` y `Ast_90`, y conserva `Sh_90` y `SoT_90` como alias
   compatibles de las tasas originales `Sh/90` y `SoT/90`;
-- genera `data_dictionary.md` y `data_quality_report.md`;
-- guarda el resultado en `players_clean.csv`.
+- genera `docs/data_dictionary.md` y `docs/data_quality_report.md`;
+- guarda el resultado en `data/processed/players_clean.csv`.
 
 El script valida el esquema completo de estadísticas seleccionado. La lista exacta,
 los tipos, los nulos y el motivo de cada elección se regeneran en
-[`data_dictionary.md`](data_dictionary.md). El dataset original principal contiene,
+[`docs/data_dictionary.md`](docs/data_dictionary.md). El dataset original principal contiene,
 entre otras, estas columnas base:
 
 ```text
@@ -114,7 +113,7 @@ Player, Nation, Pos, Squad, Comp, Age, MP, Min, Gls, Ast, Sh, SoT
 
 ## Ejecutar la aplicación
 
-Con el entorno virtual activado y `players_clean.csv` disponible:
+Con el entorno virtual activado y `data/processed/players_clean.csv` disponible:
 
 ```bash
 streamlit run app.py
@@ -146,7 +145,7 @@ Las posiciones mixtas, como `MF,FW`, se incluyen en cada perfil correspondiente.
 ### Explorar el dataset
 
 ```bash
-python explorar_datos.py
+python scripts/explorar_datos.py
 ```
 
 Muestra dimensiones, columnas, ejemplos, valores ausentes, estadísticas descriptivas, distribución por posición y duplicados del archivo original.
@@ -154,7 +153,7 @@ Muestra dimensiones, columnas, ejemplos, valores ausentes, estadísticas descrip
 ### Crear un ranking de delanteros
 
 ```bash
-python ranking_delanteros.py
+python scripts/ranking_delanteros.py
 ```
 
 Analiza delanteros con al menos 900 minutos y calcula una puntuación de 0 a 100 usando estos pesos:
@@ -164,12 +163,12 @@ Analiza delanteros con al menos 900 minutos y calcula una puntuación de 0 a 100
 - `SoT_90`: 20 %
 - `Shot_accuracy`: 10 %
 
-El resultado se muestra en la terminal y se guarda en `ranking_delanteros.csv`. El archivo se puede regenerar y está excluido de Git.
+El resultado se muestra en la terminal y se guarda en `data/processed/ranking_delanteros.csv`. El archivo se puede regenerar y está excluido de Git.
 
 ### Probar la API de Gemini
 
 ```bash
-python probar_ia.py
+python scripts/probar_ia.py
 ```
 
 Realiza una petición sencilla para comprobar que la clave de API y la conexión funcionan correctamente.
@@ -192,7 +191,7 @@ Si un jugador no tiene tiros registrados, la precisión se deja sin valor. Las t
 
 ## Solución de problemas
 
-### `FileNotFoundError: players_clean.csv`
+### `FileNotFoundError: data/processed/players_clean.csv`
 
 Genera el archivo preparado:
 
@@ -209,7 +208,7 @@ Comprueba que:
 3. La clave es válida y tiene acceso a Gemini.
 4. Existe conexión a Internet.
 
-También puedes ejecutar `python probar_ia.py` para aislar el problema.
+También puedes ejecutar `python scripts/probar_ia.py` para aislar el problema.
 
 ### No hay candidatos
 
@@ -239,9 +238,9 @@ Dataset original
       ↓
 python limpiar_datos.py
       ↓
-players_clean.csv
+data/processed/players_clean.csv
       ├── streamlit run app.py
-      └── python ranking_delanteros.py
+      └── python scripts/ranking_delanteros.py
 ```
 
 

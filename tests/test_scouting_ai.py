@@ -9,7 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from scouting_ai import (
+from src.football_scout.scouting_ai import (
     PLAYER_DATA_FIELDS,
     ScoutingAuthenticationError,
     ScoutingConnectionError,
@@ -130,8 +130,8 @@ class GenerateScoutingReportTests(unittest.TestCase):
     def _run_with_response(self, response):
         client = Mock()
         client.models.generate_content.return_value = response
-        with patch("scouting_ai.API_KEY", "configured-for-test"), patch(
-            "scouting_ai.genai.Client", return_value=client
+        with patch("src.football_scout.scouting_ai.API_KEY", "configured-for-test"), patch(
+            "src.football_scout.scouting_ai.genai.Client", return_value=client
         ):
             return generate_scouting_report(self.PLAYER)
 
@@ -180,8 +180,8 @@ class GenerateScoutingReportTests(unittest.TestCase):
     def _run_with_exception(self, error):
         client = Mock()
         client.models.generate_content.side_effect = error
-        with patch("scouting_ai.API_KEY", "configured-for-test"), patch(
-            "scouting_ai.genai.Client", return_value=client
+        with patch("src.football_scout.scouting_ai.API_KEY", "configured-for-test"), patch(
+            "src.football_scout.scouting_ai.genai.Client", return_value=client
         ):
             return generate_scouting_report(self.PLAYER)
 

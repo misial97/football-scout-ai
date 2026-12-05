@@ -1,7 +1,10 @@
 
+from pathlib import Path
+
 import pandas as pd
 
-df = pd.read_csv("players_clean.csv")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+df = pd.read_csv(PROJECT_ROOT / "data" / "processed" / "players_clean.csv")
 
 MINIMUM_MINUTES = 900
 
@@ -77,8 +80,8 @@ print(
 )
 
 ranking[output_columns].to_csv(
-    "ranking_delanteros.csv",
+    PROJECT_ROOT / "data" / "processed" / "ranking_delanteros.csv",
     index=False
 )
 
-print("\nUpdated file: ranking_delanteros.csv")
+print("\nUpdated file: data/processed/ranking_delanteros.csv")

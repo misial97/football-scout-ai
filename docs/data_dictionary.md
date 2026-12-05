@@ -1,6 +1,6 @@
 # Diccionario de datos — Football Scout AI
 
-Generado por `limpiar_datos.py`.
+Generado por `data_pipeline.py`.
 Los valores nulos se conservan: dato no registrado o no aplicable, no cero.
 
 ## Columnas finales

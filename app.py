@@ -1,5 +1,7 @@
 
-from scouting_ai import (
+from pathlib import Path
+
+from src.football_scout.scouting_ai import (
     ScoutingAPIError,
     ScoutingAuthenticationError,
     ScoutingConnectionError,
@@ -27,7 +29,8 @@ def show_scouting_error(message: str, error: ScoutingAPIError) -> None:
     with st.expander("Detalles técnicos"):
         st.code(error.technical_detail)
 
-df = pd.read_csv("players_clean.csv")
+PROJECT_ROOT = Path(__file__).resolve().parent
+df = pd.read_csv(PROJECT_ROOT / "data" / "processed" / "players_clean.csv")
 
 # Sidebar scouting filters
 st.sidebar.header("Filtros de scouting")

@@ -1,8 +1,12 @@
 
+from pathlib import Path
+
 import pandas as pd
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
 # 1. Load the CSV file
-df = pd.read_csv("players_data-2025_2026.csv")
+df = pd.read_csv(PROJECT_ROOT / "data" / "raw" / "players_data-2025_2026.csv")
 
 # 2. Display the table dimensions
 print("Rows and columns:")

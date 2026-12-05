@@ -1,6 +1,6 @@
 # Resumen de calidad de datos
 
-Generado por `limpiar_datos.py`.
+Generado por `data_pipeline.py`.
 
 - Registros originales: **2645**
 - Registros finales: **2645**
